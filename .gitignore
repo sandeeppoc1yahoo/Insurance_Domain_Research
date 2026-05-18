@@ -1,0 +1,96 @@
+# ─── Python ──────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+dist/
+build/
+*.egg-info/
+.eggs/
+*.egg
+*.whl
+.mypy_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ─── Databases (NEVER commit these - contain real user data) ─────────────────
+*.db
+*.sqlite
+*.sqlite3
+*.db-shm
+*.db-wal
+
+# ─── Environment & Secrets (NEVER commit these) ──────────────────────────────
+.env
+.env.*
+*.env
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.cer
+*.crt
+secrets.yaml
+secrets.yml
+*secret*.yaml
+*secret*.yml
+
+# ─── Azure / Cloud credentials ───────────────────────────────────────────────
+.azure/
+kubeconfig
+kube_config*
+*.kubeconfig
+azure.json
+azureauth.json
+ServicePrincipal.json
+
+# ─── Docker credentials ──────────────────────────────────────────────────────
+.docker/config.json
+docker-compose.override.yml
+
+# ─── Node.js / Frontend ──────────────────────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+.yarn/
+dist/
+.next/
+.nuxt/
+.cache/
+
+# ─── IDE & OS ─────────────────────────────────────────────────────────────────
+.vscode/settings.json
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+.vs/
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+*.swp
+*.swo
+
+# ─── Logs ─────────────────────────────────────────────────────────────────────
+*.log
+out.log
+err.log
+logs/
+
+# ─── C# / .NET ────────────────────────────────────────────────────────────────
+bin/
+obj/
+*.user
+*.suo
+.vs/

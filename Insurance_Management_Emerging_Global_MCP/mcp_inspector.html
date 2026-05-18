@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global MCP Inspector | Insurance Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(20, 26, 42, 0.7);
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --primary-glow: rgba(79, 70, 229, 0.4);
+            --success: #10b981;
+            --success-glow: rgba(16, 185, 129, 0.2);
+            --text-color: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border: rgba(255, 255, 255, 0.08);
+            --font-main: 'Outfit', sans-serif;
+            --font-mono: 'Fira Code', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(79, 70, 229, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.1) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-color);
+            font-family: var(--font-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        header {
+            backdrop-filter: blur(12px);
+            background: rgba(11, 15, 25, 0.8);
+            border-bottom: 1px solid var(--border);
+            padding: 1.25rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--success));
+            border-radius: 12px;
+            box-shadow: 0 0 20px var(--primary-glow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.25rem;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #ffffff, #a5b4fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .connection-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #ef4444;
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .status-dot.connected {
+            background-color: var(--success);
+            box-shadow: 0 0 10px var(--success-glow);
+        }
+
+        main {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 2rem;
+        }
+
+        .panel {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .panel-header {
+            padding: 1.25rem;
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Sidebar Tools Panel */
+        .tools-list {
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            overflow-y: auto;
+            max-height: calc(100vh - 250px);
+        }
+
+        .tool-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+
+        .tool-card:hover {
+            background: rgba(79, 70, 229, 0.05);
+            border-color: rgba(79, 70, 229, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .tool-card.active {
+            background: rgba(79, 70, 229, 0.12);
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(79, 70, 229, 0.15);
+        }
+
+        .tool-name {
+            font-weight: 600;
+            font-size: 1rem;
+            color: #ffffff;
+            margin-bottom: 0.25rem;
+        }
+
+        .tool-desc {
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* Playground / Detail Panel */
+        .workspace {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .config-card {
+            padding: 1.5rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .input-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .input-group label {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            color: #ffffff;
+            font-family: var(--font-mono);
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 10px var(--primary-glow);
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .btn {
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px var(--primary-glow);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-success {
+            background: var(--success);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn:disabled {
+            background: #374151;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        /* Tool Execution Card */
+        .execution-container {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 1.5rem;
+            height: calc(100vh - 280px);
+            min-height: 500px;
+        }
+
+        .form-section {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            overflow-y: auto;
+        }
+
+        .form-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #d1d5db;
+        }
+
+        .form-group input, .form-group select {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.625rem 0.875rem;
+            color: #ffffff;
+            font-size: 0.875rem;
+        }
+
+        .form-group select option {
+            background: #111827;
+            color: #ffffff;
+        }
+
+        .output-section {
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .output-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .console-tab {
+            font-size: 0.75rem;
+            font-family: var(--font-mono);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            color: var(--text-muted);
+        }
+
+        .output-pre {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1.5rem;
+            overflow: auto;
+            font-family: var(--font-mono);
+            font-size: 0.875rem;
+            line-height: 1.6;
+            color: #34d399;
+        }
+
+        /* Utilities */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: var(--text-muted);
+            gap: 1rem;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            background: linear-gradient(135deg, var(--primary), var(--success));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .badge {
+            background: rgba(79, 70, 229, 0.2);
+            color: #a5b4fc;
+            padding: 0.125rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid rgba(79, 70, 229, 0.3);
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <div class="logo-icon">I</div>
+            <div>
+                <h1>Global MCP Inspector</h1>
+                <p style="font-size: 0.75rem; color: var(--text-muted);">Insurance Management System</p>
+            </div>
+        </div>
+        <div class="connection-badge">
+            <div class="status-dot" id="statusDot"></div>
+            <span id="statusText">Disconnected</span>
+        </div>
+    </header>
+
+    <main>
+        <!-- Sidebar Tools Panel -->
+        <div class="panel">
+            <div class="panel-header">
+                <span>Available Tools</span>
+                <span class="badge" id="toolsCount">0</span>
+            </div>
+            <div class="tools-list" id="toolsList">
+                <div class="empty-state" style="padding: 1.5rem;">
+                    <div style="font-size: 1.5rem;">🔌</div>
+                    <p style="font-size: 0.8125rem;">Connect to the server to list active tools.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Playground / detail Panel -->
+        <div class="workspace">
+            <!-- Connection Config Card -->
+            <div class="panel config-card">
+                <div class="input-group">
+                    <label for="serverUrl">SSE Endpoint URL</label>
+                    <div class="input-row">
+                        <input type="text" id="serverUrl" value="http://20.175.140.23:8000/sse" placeholder="http://<IP>:<PORT>/sse">
+                        <button class="btn" id="connectBtn" onclick="toggleConnection()">Connect</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Playground Exec Card -->
+            <div class="panel" style="flex: 1;">
+                <div class="execution-container" id="execContainer">
+                    <!-- Form Section -->
+                    <div class="form-section" id="formSection">
+                        <div class="empty-state">
+                            <div class="empty-icon">🎛️</div>
+                            <h3>No Tool Selected</h3>
+                            <p>Connect and select a tool from the left panel to begin testing.</p>
+                        </div>
+                    </div>
+
+                    <!-- Output Section -->
+                    <div class="output-section">
+                        <div class="output-header">
+                            <span style="font-weight: 600;">Response Output</span>
+                            <span class="console-tab">JSON-RPC</span>
+                        </div>
+                        <pre class="output-pre" id="outputConsole">// JSON response will print here...</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let eventSource = null;
+        let postUrl = "";
+        let tools = [];
+        let selectedTool = null;
+        const pendingRequests = new Map();
+
+        function log(message, isError = false) {
+            const consoleEl = document.getElementById("outputConsole");
+            if (isError) {
+                consoleEl.style.color = "#f87171";
+            } else {
+                consoleEl.style.color = "#34d399";
+            }
+            if (typeof message === "object") {
+                consoleEl.textContent = JSON.stringify(message, null, 2);
+            } else {
+                consoleEl.textContent = message;
+            }
+        }
+
+        function handleIncomingMessage(message) {
+            log(message);
+            if (message.id !== undefined && pendingRequests.has(message.id)) {
+                const req = pendingRequests.get(message.id);
+                pendingRequests.delete(message.id);
+                req.resolve(message);
+            }
+        }
+
+        function sendJsonRpc(method, params = {}) {
+            return new Promise((resolve, reject) => {
+                if (!postUrl) {
+                    reject(new Error("Not connected to server"));
+                    return;
+                }
+                const id = Math.floor(Math.random() * 1000000);
+                const payload = {
+                    jsonrpc: "2.0",
+                    id: id,
+                    method: method
+                };
+                if (params && Object.keys(params).length > 0) {
+                    payload.params = params;
+                }
+                
+                pendingRequests.set(id, { resolve, reject, timestamp: Date.now() });
+                
+                log(`// Sending request: ${method} (ID: ${id})...`);
+                
+                fetch(postUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                }).then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    // SSE server returns 202 Accepted raw text, do not parse it as JSON
+                }).catch(err => {
+                    pendingRequests.delete(id);
+                    reject(err);
+                });
+            });
+        }
+
+        async function toggleConnection() {
+            const connectBtn = document.getElementById("connectBtn");
+            const serverUrlInput = document.getElementById("serverUrl");
+            const statusDot = document.getElementById("statusDot");
+            const statusText = document.getElementById("statusText");
+
+            if (eventSource) {
+                // Disconnect
+                eventSource.close();
+                eventSource = null;
+                postUrl = "";
+                tools = [];
+                selectedTool = null;
+                pendingRequests.clear();
+                
+                statusDot.classList.remove("connected");
+                statusText.textContent = "Disconnected";
+                connectBtn.textContent = "Connect";
+                connectBtn.classList.remove("btn-success");
+                serverUrlInput.disabled = false;
+                
+                document.getElementById("toolsCount").textContent = "0";
+                document.getElementById("toolsList").innerHTML = `
+                    <div class="empty-state" style="padding: 1.5rem;">
+                        <div style="font-size: 1.5rem;">🔌</div>
+                        <p style="font-size: 0.8125rem;">Connect to the server to list active tools.</p>
+                    </div>
+                `;
+                resetFormSection();
+                log("// Server disconnected.");
+                return;
+            }
+
+            // Connect
+            const sseUrl = serverUrlInput.value.trim();
+            if (!sseUrl) {
+                alert("Please enter a valid SSE endpoint URL!");
+                return;
+            }
+
+            log(`// Connecting to Server-Sent Events stream at: ${sseUrl}...`);
+            connectBtn.disabled = true;
+            connectBtn.textContent = "Connecting...";
+
+            try {
+                eventSource = new EventSource(sseUrl);
+                
+                eventSource.onopen = function() {
+                    statusDot.classList.add("connected");
+                    statusText.textContent = "Connecting...";
+                    log("// SSE stream connection established. Awaiting handshake...");
+                };
+
+                eventSource.addEventListener("endpoint", async function(event) {
+                    try {
+                        const relativeEndpoint = event.data;
+                        const baseUrl = sseUrl.substring(0, sseUrl.lastIndexOf('/'));
+                        
+                        // Parse post url
+                        if (relativeEndpoint.startsWith("http://") || relativeEndpoint.startsWith("https://")) {
+                            postUrl = relativeEndpoint;
+                        } else {
+                            postUrl = baseUrl + relativeEndpoint;
+                        }
+                        
+                        statusText.textContent = "Connected";
+                        connectBtn.disabled = false;
+                        connectBtn.textContent = "Disconnect";
+                        connectBtn.classList.add("btn-success");
+                        serverUrlInput.disabled = true;
+                        
+                        log(`// Handshake complete! Message endpoint resolved:\n// ${postUrl}\n\n// Fetching tools/list...`);
+                        await fetchTools();
+                    } catch (e) {
+                        log(`// Handshake handling error: ${e.message}`, true);
+                        toggleConnection();
+                    }
+                });
+
+                eventSource.addEventListener("message", function(event) {
+                    try {
+                        const message = JSON.parse(event.data);
+                        handleIncomingMessage(message);
+                    } catch (e) {
+                        log(`// Error parsing incoming message: ${e.message}`, true);
+                    }
+                });
+
+                eventSource.onerror = function(err) {
+                    log(`// Connection failed or lost. Error connecting to SSE endpoint.`, true);
+                    toggleConnection();
+                };
+
+            } catch (e) {
+                log(`// Connection error: ${e.message}`, true);
+                toggleConnection();
+            }
+        }
+
+        async function fetchTools() {
+            try {
+                // ─── Step 1: MCP Initialization Handshake ───────────────────
+                // MCP protocol requires an initialize request before any tool calls
+                log("// Step 1: Sending MCP initialize handshake...");
+                const initResult = await sendJsonRpc("initialize", {
+                    protocolVersion: "2024-11-05",
+                    capabilities: {
+                        roots: { listChanged: true },
+                        sampling: {}
+                    },
+                    clientInfo: {
+                        name: "Global MCP Inspector",
+                        version: "1.0.0"
+                    }
+                });
+
+                if (initResult.error) {
+                    log(`// Initialization failed: ${JSON.stringify(initResult.error)}`, true);
+                    return;
+                }
+
+                log("// Step 2: Sending initialized notification...");
+                // ─── Step 2: Send "initialized" notification (no id, no response expected) ──
+                await fetch(postUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        jsonrpc: "2.0",
+                        method: "notifications/initialized"
+                    })
+                });
+
+                // ─── Step 3: Now fetch tools ──────────────────────────────────
+                log("// Step 3: Fetching tools list...");
+                const result = await sendJsonRpc("tools/list");
+                
+                if (result.result && result.result.tools) {
+                    tools = result.result.tools;
+                    document.getElementById("toolsCount").textContent = tools.length;
+                    renderToolsList();
+                    log("// ✅ Connected & tools loaded!\n\n" + JSON.stringify(result, null, 2));
+                } else if (result.error) {
+                    log(`// tools/list error: ${JSON.stringify(result)}`, true);
+                } else {
+                    log(result, true);
+                }
+            } catch (e) {
+                log(`// Failed to fetch tools: ${e.message}`, true);
+            }
+        }
+
+        function renderToolsList() {
+            const listEl = document.getElementById("toolsList");
+            listEl.innerHTML = "";
+
+            tools.forEach(tool => {
+                const card = document.createElement("button");
+                card.className = "tool-card";
+                card.onclick = () => selectTool(tool, card);
+                
+                card.innerHTML = `
+                     <div class="tool-name">${tool.name}</div>
+                    <div class="tool-desc">${tool.description || 'No description provided.'}</div>
+                `;
+                listEl.appendChild(card);
+            });
+        }
+
+        function selectTool(tool, cardEl) {
+            // Manage Active styles
+            document.querySelectorAll(".tool-card").forEach(el => el.classList.remove("active"));
+            cardEl.classList.add("active");
+
+            selectedTool = tool;
+            
+            // Render Tool Form
+            const formSection = document.getElementById("formSection");
+            formSection.innerHTML = `
+                <div class="form-title">${tool.name}</div>
+                <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1rem;">
+                    ${tool.description || ''}
+                </p>
+                <form id="toolForm" onsubmit="executeTool(event)" style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div id="formFields" style="display: flex; flex-direction: column; gap: 1rem;"></div>
+                    <button type="submit" class="btn" style="margin-top: 1rem; justify-content: center;">
+                        ⚡ Run Tool
+                    </button>
+                </form>
+            `;
+
+            const fieldsContainer = document.getElementById("formFields");
+            const properties = tool.inputSchema?.properties || {};
+            const required = tool.inputSchema?.required || [];
+
+            // Dynamic Inputs
+            for (const [name, prop] of Object.entries(properties)) {
+                const formGroup = document.createElement("div");
+                formGroup.className = "form-group";
+                
+                const isRequired = required.includes(name);
+                const labelText = name + (isRequired ? " *" : "");
+                
+                let inputHtml = "";
+                
+                // Set default mock values for easy testing
+                // Use schema-defined default (if any) as the fallback so integer fields never send empty string
+                let mockValue = (prop.default !== undefined && prop.default !== null) ? String(prop.default) : "";
+                if (tool.name === "add_customer") {
+                    if (name === "name") mockValue = "Sidharth";
+                    if (name === "email") mockValue = "sidharth@example.com";
+                    if (name === "contact_number") mockValue = "555-0199";
+                    if (name === "address") mockValue = "123 Maple St";
+                    if (name === "nominee_name") mockValue = "Jane";
+                    if (name === "relationship") mockValue = "Spouse";
+                    if (name === "password") mockValue = "securepassword";
+                } else if (tool.name === "get_customer_by_id") {
+                    if (name === "customer_id") mockValue = "1";
+                } else if (tool.name === "get_all_customers") {
+                    if (name === "skip") mockValue = "0";
+                    if (name === "limit") mockValue = "100";
+                } else if (tool.name === "add_policy_to_customer") {
+                    if (name === "customer_id") mockValue = "1";
+                    if (name === "policy_type") mockValue = "Life Insurance";
+                    if (name === "sum_assured") mockValue = "500000";
+                    if (name === "premium") mockValue = "1500";
+                    if (name === "term_years") mockValue = "10 Years";
+                    if (name === "title") mockValue = "Term Life Plan";
+                }
+
+                if (prop.type === "integer" || prop.type === "number") {
+                    inputHtml = `<input type="number" id="input_${name}" placeholder="${prop.description || ''}" ${isRequired ? 'required' : ''} value="${mockValue}">`;
+                } else {
+                    inputHtml = `<input type="text" id="input_${name}" placeholder="${prop.description || ''}" ${isRequired ? 'required' : ''} value="${mockValue}">`;
+                }
+
+                formGroup.innerHTML = `
+                    <label for="input_${name}">${labelText}</label>
+                    ${inputHtml}
+                    <span style="font-size: 0.75rem; color: var(--text-muted);">${prop.description || ''}</span>
+                `;
+                fieldsContainer.appendChild(formGroup);
+            }
+
+            if (Object.keys(properties).length === 0) {
+                fieldsContainer.innerHTML = `<p style="font-style: italic; color: var(--text-muted);">This tool does not require any parameters.</p>`;
+            }
+        }
+
+        async function executeTool(event) {
+            event.preventDefault();
+            if (!selectedTool || !postUrl) return;
+
+            const properties = selectedTool.inputSchema?.properties || {};
+            const required = selectedTool.inputSchema?.required || [];
+            const args = {};
+
+            for (const name of Object.keys(properties)) {
+                const el = document.getElementById(`input_${name}`);
+                if (el) {
+                    let val = el.value.trim();
+                    
+                    if (properties[name].type === "integer") {
+                        const parsed = parseInt(val, 10);
+                        if (!isNaN(parsed)) {
+                            // Always include integer fields with their value (even optional ones like skip/limit)
+                            args[name] = parsed;
+                        } else if (properties[name].default !== undefined) {
+                            // Field was empty — use schema default
+                            args[name] = properties[name].default;
+                        }
+                        // else: truly optional with no default and no value — omit it
+                    } else if (properties[name].type === "number") {
+                        const parsed = parseFloat(val);
+                        if (!isNaN(parsed)) {
+                            args[name] = parsed;
+                        } else if (properties[name].default !== undefined) {
+                            args[name] = properties[name].default;
+                        }
+                    } else {
+                        // String fields: include if not empty, or if required
+                        if (val !== "" || required.includes(name)) {
+                            args[name] = val;
+                        }
+                    }
+                }
+            }
+
+            log(`// Running tool '${selectedTool.name}'...`);
+
+            try {
+                const result = await sendJsonRpc("tools/call", {
+                    name: selectedTool.name,
+                    arguments: args
+                });
+                
+                if (result.result && result.result.content) {
+                    // Try parsing result text as JSON for prettier output
+                    try {
+                        const parsedText = JSON.parse(result.result.content[0].text);
+                        const formattedResult = {
+                            jsonrpc: result.jsonrpc,
+                            id: result.id,
+                            result: {
+                                content: [
+                                    {
+                                        type: "text",
+                                        text: parsedText
+                                    }
+                                ]
+                            }
+                        };
+                        log(formattedResult);
+                    } catch (e) {
+                        log(result);
+                    }
+                } else {
+                    log(result, true);
+                }
+            } catch (e) {
+                log(`// Execution failed: ${e.message}`, true);
+            }
+        }
+
+        function resetFormSection() {
+            const formSection = document.getElementById("formSection");
+            formSection.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">🎛️</div>
+                    <h3>No Tool Selected</h3>
+                    <p>Connect and select a tool from the left panel to begin testing.</p>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

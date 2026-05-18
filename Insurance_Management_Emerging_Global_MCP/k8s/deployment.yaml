@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-server-deployment
+  labels:
+    app: mcp-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mcp-server
+  template:
+    metadata:
+      labels:
+        app: mcp-server
+    spec:
+      containers:
+      - name: mcp-server
+        image: insuranceacr.azurecr.io/insurance-mcp:latest # We will update this with the user's actual ACR
+        ports:
+        - containerPort: 8000
+        env:
+        - name: MCP_TRANSPORT
+          value: "sse"
+        - name: PORT
+          value: "8000"
+        resources:
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+          requests:
+            cpu: "250m"
+            memory: "256Mi"
